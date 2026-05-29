@@ -86,7 +86,7 @@
 
     <main class="max-w-md mx-auto w-full px-4 pt-4 flex-grow space-y-5">
         
-        <!-- NAVEGAÇÃO SUPERIOR EM ABAS (ESTILO DO PORTAL ANTIGO) -->
+        <!-- NAVEGAÇÃO SUPERIOR EM ABAS -->
         <nav class="flex gap-1.5 p-1 bg-slate-200/60 backdrop-blur-sm rounded-2xl overflow-x-auto no-scrollbar sticky top-20 z-30 shadow-inner">
             <button onclick="switchTab(0)" id="btn-tab-0" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">INÍCIO</button>
             <button onclick="switchTab(1)" id="btn-tab-1" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">FASE 1 (DOR)</button>
@@ -127,7 +127,7 @@
         </div>
     </nav>
 
-    <!-- MODAL DO CHATBOT ASSISTENTE (SUPORTE DE TENDÃO DO PORTAL ANTIGO) -->
+    <!-- MODAL DO CHATBOT ASSISTENTE -->
     <div id="chat-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center pointer-events-none p-4 bg-black/40 backdrop-blur-sm hidden opacity-0 transition-all duration-300">
         <div class="bg-white w-full max-w-md h-[460px] max-h-[80vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col pointer-events-auto transform transition-all duration-300 translate-y-10 scale-95">
             <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-sky-600 to-blue-700 rounded-t-3xl text-white">
@@ -155,6 +155,44 @@
     <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-950 text-white text-[11px] px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2.5 transition-all duration-300 opacity-0 scale-95 pointer-events-none">
         <span id="toast-icon" class="text-sky-400"><i class="fa-solid fa-circle-check"></i></span>
         <span id="toast-message" class="font-bold">Tempo concluído!</span>
+    </div>
+
+    <!-- MODAL DE DIÁLOGO CUSTOMIZADO (SUBSTITUTO PARA CONFIRM / ALERT) -->
+    <div id="custom-dialog-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6 transform transition-all duration-300 translate-y-4 scale-95 pointer-events-auto">
+            <div class="flex items-center gap-3 mb-3 text-sky-600" id="dialog-header-icon-container">
+                <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                <h3 class="font-black text-xs uppercase tracking-wider text-slate-800" id="dialog-title">Mensagem</h3>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-5" id="dialog-message">Texto da mensagem aqui.</p>
+            <div class="flex gap-2 justify-end" id="dialog-actions">
+                <!-- Botões dinâmicos de ação -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EXCLUSIVO DE AGENDAMENTO DE ALARME DE TREINO -->
+    <div id="alarm-scheduler-modal" class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl border border-slate-200 p-6 transform transition-all duration-300 translate-y-4 scale-95 pointer-events-auto">
+            <div class="text-center space-y-2 mb-4">
+                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto shadow-sm">
+                    <i data-lucide="bell-ring" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-black text-sm uppercase tracking-wider text-slate-800">Lembrete de Alarme</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">Deseja fixar os prazos de recuperação na barra de notificações do seu celular? Agende os alarmes nativos abaixo:</p>
+            </div>
+            <div class="space-y-2.5 mb-5">
+                <button onclick="addWorkoutCalendarReminder('6h'); hideAlarmSchedulerModal();" class="w-full py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold rounded-xl border border-amber-200/50 transition-all flex items-center justify-between">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-amber-600"></i> Alarme de Proteção (6h)</span>
+                    <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-600"></i>
+                </button>
+                <button onclick="addWorkoutCalendarReminder('48h'); hideAlarmSchedulerModal();" class="w-full py-2.5 px-4 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold rounded-xl border border-indigo-200/50 transition-all flex items-center justify-between">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-indigo-600"></i> Alarme de Fortalecer (48h)</span>
+                    <i data-lucide="calendar-plus" class="w-4 h-4 text-indigo-600"></i>
+                </button>
+            </div>
+            <button onclick="hideAlarmSchedulerModal()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition-all">Agora não, obrigado</button>
+        </div>
     </div>
 
     <!-- SCRIPT DO SISTEMA DE CONTROLE INTEGRADO -->
@@ -276,7 +314,6 @@
 
         // PROGRESSO GLOBAL COM BASE EM TAREFAS CONCLUÍDAS DO DIÁRIO
         function updateGlobalProgress() {
-            // Progresso calculado com base no preenchimento do diário (Meta ideal: Pelo menos 5 registros)
             let logsCount = evolutionLogs.length;
             let percent = Math.min(100, Math.round((logsCount / 5) * 100));
             
@@ -291,12 +328,98 @@
             }
         }
 
+        // DIÁLOGOS CUSTOMIZADOS (SUBSTITUTO PARA CONFIRM / ALERT)
+        function showCustomConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('custom-dialog-modal');
+            const content = modal.querySelector('div');
+            const titleEl = document.getElementById('dialog-title');
+            const messageEl = document.getElementById('dialog-message');
+            const actionsEl = document.getElementById('dialog-actions');
+            const iconContainer = document.getElementById('dialog-header-icon-container');
+
+            titleEl.innerText = title;
+            messageEl.innerText = message;
+            iconContainer.className = "flex items-center gap-3 mb-3 text-amber-500";
+            iconContainer.innerHTML = `<i data-lucide="help-circle" class="w-5 h-5"></i><h3 class="font-black text-xs uppercase tracking-wider text-slate-800">${title}</h3>`;
+
+            actionsEl.innerHTML = `
+                <button id="confirm-cancel" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs rounded-xl transition-all">Cancelar</button>
+                <button id="confirm-ok" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs rounded-xl transition-all shadow-sm">Confirmar</button>
+            `;
+
+            lucide.createIcons();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-4', 'scale-95');
+            }, 10);
+
+            const closeFn = () => {
+                modal.classList.add('opacity-0');
+                content.classList.add('translate-y-4', 'scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            };
+
+            document.getElementById('confirm-cancel').onclick = () => { closeFn(); };
+            document.getElementById('confirm-ok').onclick = () => { closeFn(); onConfirm(); };
+        }
+
+        function showCustomAlert(title, message) {
+            const modal = document.getElementById('custom-dialog-modal');
+            const content = modal.querySelector('div');
+            const titleEl = document.getElementById('dialog-title');
+            const messageEl = document.getElementById('dialog-message');
+            const actionsEl = document.getElementById('dialog-actions');
+            const iconContainer = document.getElementById('dialog-header-icon-container');
+
+            titleEl.innerText = title;
+            messageEl.innerText = message;
+            iconContainer.className = "flex items-center gap-3 mb-3 text-sky-600";
+            iconContainer.innerHTML = `<i data-lucide="info" class="w-5 h-5"></i><h3 class="font-black text-xs uppercase tracking-wider text-slate-800">${title}</h3>`;
+
+            actionsEl.innerHTML = `
+                <button id="alert-ok" class="px-5 py-2 bg-slate-900 hover:bg-black text-white font-bold text-xs rounded-xl transition-all shadow-sm">Ok</button>
+            `;
+
+            lucide.createIcons();
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-4', 'scale-95');
+            }, 10);
+
+            document.getElementById('alert-ok').onclick = () => {
+                modal.classList.add('opacity-0');
+                content.classList.add('translate-y-4', 'scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            };
+        }
+
+        function showAlarmSchedulerModal() {
+            const modal = document.getElementById('alarm-scheduler-modal');
+            const content = modal.querySelector('div');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('translate-y-4', 'scale-95');
+            }, 10);
+        }
+
+        function hideAlarmSchedulerModal() {
+            const modal = document.getElementById('alarm-scheduler-modal');
+            const content = modal.querySelector('div');
+            modal.classList.add('opacity-0');
+            content.classList.add('translate-y-4', 'scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
         // NAVEGAÇÃO DE ABAS REESTRUTURADA
         function switchTab(tabId) {
             currentTab = tabId;
             saveToLocalStorage();
             
-            // Atualizar status visual das abas
             [0, 1, 2, 3].forEach(id => {
                 const btn = document.getElementById(`btn-tab-${id}`);
                 if (id === tabId) {
@@ -306,10 +429,9 @@
                 }
             });
 
-            // Animar transição de conteúdo
             const container = document.getElementById('tab-content');
             container.classList.remove('fade-in');
-            void container.offsetWidth; // Trigger reflow
+            void container.offsetWidth; 
             container.classList.add('fade-in');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -327,7 +449,7 @@
             updateGlobalProgress();
         }
 
-        // TELA INICIAL (ESTILO DO SEU PORTAL ANTIGO COM O MITO DO REPOUSO)
+        // TELA INICIAL (TEXTOS ATUALIZADOS PARA SEUS PACIENTES)
         function renderHome(container) {
             container.innerHTML = `
                 <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm relative overflow-hidden">
@@ -341,26 +463,8 @@
                     <h1 class="text-xl font-black text-slate-800 tracking-tight leading-snug">Bem-vindo ao seu Canal de Reabilitação!</h1>
                     
                     <p class="text-slate-600 text-xs mt-3 leading-relaxed font-medium">
-                        Este portal foi desenvolvido especialmente para você, meu paciente, com o objetivo de apoiar e orientar a realização correta das suas tarefas e exercícios prescritos para casa. O nosso plano de ação é focado no movimento orientado de forma individualizada, garantindo que você continue evoluindo com total segurança e suporte direto fora do consultório.
+                        Olá! Este guia foi desenvolvido para apoiar você nas suas tarefas propostas para casa. O princípio para reabilitar o ombro e devolver sua função baseia-se em um pilar principal: o movimento orientado no consultório é o seu melhor remédio.
                     </p>
-
-                    <!-- Quadrantes de Perfil Clínico para Escaneabilidade -->
-                    <div class="grid grid-cols-1 gap-3 mt-4">
-                        <div class="bg-sky-50/40 p-4 rounded-xl border border-sky-100/50 flex gap-3">
-                            <span class="text-lg shrink-0 mt-0.5">⚡</span>
-                            <div>
-                                <h4 class="text-xs font-black text-slate-800">Dores Agudas e Crise (Fase 1)</h4>
-                                <p class="text-[10px] text-slate-500 mt-1 leading-normal">Para quem está em fase de muita sensibilidade, com dor em repouso e pontadas constantes ao movimentar.</p>
-                            </div>
-                        </div>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/50 flex gap-3">
-                            <span class="text-lg shrink-0 mt-0.5">💪</span>
-                            <div>
-                                <h4 class="text-xs font-black text-slate-800">Fortalecimento e Carga (Fase 2)</h4>
-                                <p class="text-[10px] text-slate-500 mt-1 leading-normal">Para quem já superou a dor de repouso e precisa devolver a força tecidual e amplitude com pesos leves de forma progressiva.</p>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- O Mito do Repouso (Acolhedor e Educativo) -->
                     <div class="mt-4 p-4 bg-amber-50/40 border-l-4 border-amber-500 rounded-r-xl">
@@ -421,11 +525,11 @@
                     <span class="inline-block px-2.5 py-0.5 bg-blue-50 border border-blue-100 text-blue-700 rounded-full text-[9px] font-bold uppercase mb-1 tracking-wider shadow-sm">Fase de Alta Irritabilidade</span>
                     <h2 class="text-xl font-black text-slate-900 leading-tight">FASE 1: 🛡️ Modulação de Dor Extrema</h2>
                     <p class="text-slate-600 text-xs leading-relaxed">
-                        Aqui a dor é persistente, surge com facilidade em movimentos rotineiros e demora a passar. Nosso foco total é diminuir a reatividade tecidual, proteger a articulação e realizar apenas ativações estáticas.
+                        Se o seu ombro dói constantemente, mesmo parado ou com movimentos simples do dia a dia, siga as orientações de casa abaixo.
                     </p>
                 </div>
 
-                <!-- Resumo de Bolso - Fase 1 -->
+                <!-- Resumo de Bolso Integrado -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
                         <i data-lucide="notebook-text" class="text-sky-600 w-4 h-4"></i> 📋 Resumo de Bolso para o Paciente
@@ -433,7 +537,7 @@
                     <div class="grid grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                             <span class="text-[9px] font-bold text-slate-400 uppercase block">Condição Atual</span>
-                            <span class="font-extrabold text-slate-700">Muita dor / Fase de Crise</span>
+                            <span class="font-extrabold text-rose-700">Muita dor / Fase de Crise</span>
                         </div>
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                             <span class="text-[9px] font-bold text-slate-400 uppercase block">Tipo de Compressa</span>
@@ -450,20 +554,14 @@
                     </div>
                 </div>
 
-                <!-- Orientação dos Exercícios da Fase 1 -->
+                <!-- Diretriz de Exercício Clinico -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
-                        <i data-lucide="dumbbell" class="text-sky-600 w-4 h-4"></i> 🎯 Orientação para os Exercícios
+                        <i data-lucide="dumbbell" class="text-sky-600 w-4 h-4"></i> 🎯 Orientações de Exercício
                     </h3>
                     <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                        Realize os exercícios específicos passados por mim no consultório. Nesta fase aguda, todos eles devem ser <strong>estáticos (Isométricos)</strong>: você fará força constante contra a parede ou batente, mas <strong>sem mexer o braço do lugar</strong>.
+                        Realize os exercícios específicos propostos por mim no consultório de forma <strong>estática (Isométrica)</strong>. Faça força contra a parede ou batente por 30 a 45 segundos, sem tirar o braço do lugar. Mantenha os ombros relaxados e respire fundo durante o esforço.
                     </p>
-                    <div class="p-3 bg-sky-50/50 rounded-xl border border-sky-100 flex items-start gap-2.5">
-                        <i data-lucide="sparkles" class="w-4 h-4 text-sky-600 mt-0.5 shrink-0"></i>
-                        <p class="text-[11px] text-sky-800 leading-relaxed">
-                            <strong>Efeito Analgésico Direto:</strong> Manter uma força estática leve a moderada por 30 a 45 segundos acalma as terminações nervosas do tendão sem causar atrito mecânico na bursa ou articulação. Mantenha os ombros relaxados e longe das orelhas.
-                        </p>
-                    </div>
                 </div>
 
                 <!-- Bloco do Cronômetro de Compressa (Gelo) -->
@@ -506,11 +604,11 @@
                     <span class="inline-block px-2.5 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-[9px] font-bold uppercase mb-1 tracking-wider shadow-sm">Fase Crônica / Baixa Irritabilidade</span>
                     <h2 class="text-xl font-black text-slate-900 leading-tight">FASE 2: 💪 Fortalecimento e Carga Lenta</h2>
                     <p class="text-slate-600 text-xs leading-relaxed">
-                        Sua dor em repouso sumiu e ela só aparece em esforços elevados. O tendão agora exige carga lenta (HSR - Heavy Slow Resistance, subindo em 3s e descendo em 3s) para reorganizar as fibras de colágeno.
+                        Utilize esta fase quando a dor de repouso sumiu e o ombro incomodar apenas quando você carrega mais peso ou realiza movimentos mais altos.
                     </p>
                 </div>
 
-                <!-- Resumo de Bolso - Fase 2 -->
+                <!-- Resumo de Bolso Integrado -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
                         <i data-lucide="notebook-text" class="text-indigo-600 w-4 h-4"></i> 📋 Resumo de Bolso para o Paciente
@@ -518,7 +616,7 @@
                     <div class="grid grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                             <span class="text-[9px] font-bold text-slate-400 uppercase block">Condição Atual</span>
-                            <span class="font-extrabold text-slate-700">Fase de Fortalecimento</span>
+                            <span class="font-extrabold text-emerald-700">Fase de Fortalecimento</span>
                         </div>
                         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
                             <span class="text-[9px] font-bold text-slate-400 uppercase block">Tipo de Compressa</span>
@@ -535,21 +633,14 @@
                     </div>
                 </div>
 
-                <!-- Orientação dos Exercícios da Fase 2 -->
+                <!-- Diretriz de Exercício Clinico -->
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
                     <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
-                        <i data-lucide="dumbbell" class="text-indigo-600 w-4 h-4"></i> 🎯 Orientação para os Exercícios
+                        <i data-lucide="dumbbell" class="text-indigo-600 w-4 h-4"></i> 🎯 Orientações de Exercício
                     </h3>
                     <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                        Realize as sessões de força com os elásticos ou pesos que passei para você no consultório. O segredo mecânico para fortalecer o tendão sem gerar atrito ou inflamação é fazer o movimento com <strong>velocidade controlada e pesada (HSR)</strong>.
+                        Realize os exercícios com elásticos ou pesos que passei para você no consultório de forma <strong>lenta e controlada</strong>: conte mentalmente 3 segundos para subir (fase concêntrica) e 3 segundos para descer (fase excêntrica).
                     </p>
-                    <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-start gap-2.5">
-                        <i data-lucide="timer" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
-                        <p class="text-[11px] text-indigo-800 leading-relaxed">
-                            <strong>A Regra dos 6 Segundos por Repetição:</strong> 
-                            Sempre que realizar uma repetição, suba a carga contando lentamente <strong>1, 2, 3 segundos</strong>, e desça segurando a volta por mais <strong>1, 2, 3 segundos</strong>.
-                        </p>
-                    </div>
                 </div>
 
                 <!-- Bloco do Cronômetro de Compressa (Calor) -->
@@ -826,7 +917,7 @@
                 const randomMsg = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
                 txt.innerText = randomMsg;
                 btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-3 h-3"></i> Receber Mensagem`;
+                btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-3 h-3"></i> Receber Mensagem do Fisio`;
                 lucide.createIcons();
             }, 600);
         }
@@ -935,17 +1026,26 @@
                 "FisioLar: Treino de Ombro Registrado 💪", 
                 "Seus cronômetros de janela pós-esforço (6h) e descanso completo (48h) foram programados."
             );
+
+            // Exibir modal especial de agendamento de alarme na barra de notificações nativa
+            setTimeout(() => {
+                showAlarmSchedulerModal();
+            }, 800);
         }
 
         function clearWorkoutTime() {
-            if (confirm("Deseja mesmo remover o registro desse último treino?")) {
-                lastWorkoutTime = null;
-                notified6h = false;
-                notified48h = false;
-                saveToLocalStorage();
-                updateWorkoutTrackerDisplay();
-                showToast("Registro de treino apagado.", "trash-can");
-            }
+            showCustomConfirm(
+                "Remover Registro", 
+                "Deseja mesmo remover o registro desse último treino?", 
+                function() {
+                    lastWorkoutTime = null;
+                    notified6h = false;
+                    notified48h = false;
+                    saveToLocalStorage();
+                    updateWorkoutTrackerDisplay();
+                    showToast("Registro de treino apagado.", "trash-can");
+                }
+            );
         }
 
         function toggleManualWorkoutTime(show) {
@@ -973,6 +1073,11 @@
             updateWorkoutTrackerDisplay();
             toggleManualWorkoutTime(false);
             showToast("Registro ajustado com sucesso!", "clock");
+
+            // Exibir modal para o paciente agendar os alarmes nativos
+            setTimeout(() => {
+                showAlarmSchedulerModal();
+            }, 800);
         }
 
         // ATUALIZAÇÃO DA INTERFACE DOS CRONÔMETROS DO TREINO (FASE 2)
@@ -1070,7 +1175,7 @@
             }
         }
 
-        // SUPORTE À AGENDA DO CELULAR (.ICS)
+        // SUPORTE À AGENDA DO CELULAR (.ICS) COM ALARMES REAIS
         function addWorkoutCalendarReminder(type) {
             if (!lastWorkoutTime) return;
 
@@ -1080,16 +1185,22 @@
             if (type === '6h') {
                 targetDate = new Date(workoutDate.getTime() + (6 * 60 * 60 * 1000));
                 title = "FisioLar: Fim da Proteção do Ombro";
-                description = "Sua janela de 6 horas pós-treino acabou. Movimentos cotidianos liberados!";
+                description = "Sua janela de 6 horas pós-treino acabou. Movimentos e cargas suspensas liberados!";
             } else {
                 targetDate = new Date(workoutDate.getTime() + (48 * 60 * 60 * 1000));
                 title = "FisioLar: Ombro Pronto!";
-                description = "Descanso fisiológico de 48h cumprido. Você está pronto para o seu próximo treino de ombro.";
+                description = "Descanso fisiológico de 48h cumprido. Seu tendão está recuperado para o próximo fortalecimento.";
             }
 
-            const dtStart = targetDate.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-            const dtEnd = new Date(targetDate.getTime() + (15 * 60 * 1000)).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+            // Formatando datas padrão para .ics (ex: YYYYMMDDTHHMMSSZ)
+            const formatICSDate = (date) => {
+                return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+            };
 
+            const dtStart = formatICSDate(targetDate);
+            const dtEnd = formatICSDate(new Date(targetDate.getTime() + (10 * 60 * 1000))); // 10 min de duração do evento
+
+            // Construção do arquivo ICS com tags de VALARM estendidas para soar no Android/iPhone
             const icsContent = [
                 "BEGIN:VCALENDAR",
                 "VERSION:2.0",
@@ -1101,9 +1212,9 @@
                 `SUMMARY:${title}`,
                 `DESCRIPTION:${description}`,
                 "BEGIN:VALARM",
-                "TRIGGER:-PT0M", 
+                "TRIGGER:-PT0M", // Dispara no momento exato de início do evento
                 "ACTION:DISPLAY",
-                "DESCRIPTION:Lembrete FisioLar",
+                `DESCRIPTION:Lembrete FisioLar - ${title}`,
                 "END:VALARM",
                 "END:VEVENT",
                 "END:VCALENDAR"
@@ -1116,7 +1227,8 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast("Arquivo de calendário pronto! Salve-o na agenda do seu celular.", "calendar-check");
+            
+            showToast("Alarme pronto! Salve-o no aplicativo de agenda de seu celular.", "calendar-check");
         }
 
         // DIÁRIO DE EVOLUÇÃO
@@ -1213,19 +1325,29 @@
         }
 
         function deleteLog(logId) {
-            evolutionLogs = evolutionLogs.filter(log => log.id !== logId);
-            saveToLocalStorage();
-            renderLogsList();
-            showToast("Registro removido.", "trash-can");
+            showCustomConfirm(
+                "Apagar Registro", 
+                "Tem certeza que deseja apagar essa anotação de evolução?", 
+                function() {
+                    evolutionLogs = evolutionLogs.filter(log => log.id !== logId);
+                    saveToLocalStorage();
+                    renderLogsList();
+                    showToast("Registro removido.", "trash-can");
+                }
+            );
         }
 
         function clearAllLogs() {
-            if (confirm("Deseja mesmo zerar todo o seu histórico?")) {
-                evolutionLogs = [];
-                saveToLocalStorage();
-                renderLogsList();
-                showToast("Histórico limpo.", "trash-can");
-            }
+            showCustomConfirm(
+                "Limpar Histórico", 
+                "Deseja mesmo zerar todo o seu histórico?", 
+                function() {
+                    evolutionLogs = [];
+                    saveToLocalStorage();
+                    renderLogsList();
+                    showToast("Histórico limpo.", "trash-can");
+                }
+            );
         }
 
         function updateStats(avg, total) {
