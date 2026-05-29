@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0284c7">
+    <title>Portal de Reabilitação do Ombro | Dr. João Paulo</title>
+    
+    <!-- Tailwind CSS para estilização ágil -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons para interface leve e moderna -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- FontAwesome para ícones secundários -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti para celebrações de progresso -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: env(safe-area-inset-bottom, 1.5rem);
+            background-color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Ocultar barra de rolagem mas permitir funcionalidade normal de scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Efeito de transição suave */
+        .theme-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in { 
+            animation: fadeIn 0.4s ease-out forwards; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(8px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .progress-ring__circle { 
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1); 
+            transform: rotate(-90deg); 
+            transform-origin: 50% 50%; 
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col pb-24 theme-transition">
+
+    <!-- HEADER DO PORTAL -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer active:scale-95 transition-transform" onclick="switchTab(0)">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-blue-700 flex items-center justify-center shadow-md overflow-hidden border border-slate-100/10">
+                    <img src="foto-jp.jpg" alt="Dr. João Paulo" class="w-full h-full object-cover" onerror="this.style.display='none'; this.parentElement.innerHTML='<span class=\'text-white font-black italic text-sm\'>JP</span>';">
+                </div>
+                <div>
+                    <span class="block text-[8px] font-black tracking-widest text-slate-400 uppercase">Fisioterapia</span>
+                    <span class="block text-xs font-extrabold tracking-tight text-slate-800 leading-none uppercase">Dr. João Paulo</span>
+                </div>
+            </div>
+            
+            <!-- Indicador de Progresso Circular Global -->
+            <div class="flex items-center gap-2">
+                <div class="relative w-10 h-10">
+                    <svg class="w-full h-full" viewBox="0 0 100 100">
+                        <circle class="text-slate-100 stroke-current" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                        <circle id="progress-ring" class="text-sky-600 progress-ring__circle stroke-current" stroke-width="8" stroke-linecap="round" cx="50" cy="50" r="40" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="251.2"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="global-progress-text" class="text-[9px] font-black text-sky-600">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto w-full px-4 pt-4 flex-grow space-y-5">
+        
+        <!-- NAVEGAÇÃO SUPERIOR EM ABAS (ESTILO DO PORTAL ANTIGO) -->
+        <nav class="flex gap-1.5 p-1 bg-slate-200/60 backdrop-blur-sm rounded-2xl overflow-x-auto no-scrollbar sticky top-20 z-30 shadow-inner">
+            <button onclick="switchTab(0)" id="btn-tab-0" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">INÍCIO</button>
+            <button onclick="switchTab(1)" id="btn-tab-1" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">FASE 1 (DOR)</button>
+            <button onclick="switchTab(2)" id="btn-tab-2" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">FASE 2 (FORÇA)</button>
+            <button onclick="switchTab(3)" id="btn-tab-3" class="flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all whitespace-nowrap active:scale-95 theme-transition">DIÁRIO</button>
+        </nav>
+
+        <!-- CONTAINER PRINCIPAL DINÂMICO -->
+        <div id="tab-content" class="fade-in space-y-5">
+            <!-- Renderizado dinamicamente por JavaScript -->
+        </div>
+
+    </main>
+
+    <!-- BARRA DE COMPARTILHAMENTO E SUPORTE FIXA AO PÉ DA TELA -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-lg border-t border-slate-100 p-4 z-40 shadow-[0_-5px_25px_rgba(0,0,0,0.05)] safe-area-bottom">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 shrink-0 cursor-pointer active:scale-95 transition-transform" onclick="toggleChat()">
+                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center relative shadow-sm">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    <span class="absolute top-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full animate-pulse"></span>
+                </div>
+                <div>
+                    <p class="text-[8px] font-black text-slate-400 leading-none mb-0.5">DÚVIDAS?</p>
+                    <p class="text-xs font-extrabold text-slate-700">Assistente</p>
+                </div>
+            </div>
+            
+            <button onclick="shareLogs()" class="flex-1 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-md active:scale-95 transition-all flex items-center justify-between hover:bg-black group">
+                <div class="flex flex-col text-left">
+                    <span class="text-[7px] uppercase tracking-wider text-slate-400 group-hover:text-emerald-300 transition-colors">Enviar Progresso</span>
+                    <span class="text-[10px] font-black tracking-tight flex items-center gap-1.5"><i class="fa-brands fa-whatsapp text-emerald-400 text-sm"></i> COMPARTILHAR DIÁRIO</span>
+                </div>
+                <div class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors">
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-white"></i>
+                </div>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL DO CHATBOT ASSISTENTE (SUPORTE DE TENDÃO DO PORTAL ANTIGO) -->
+    <div id="chat-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center pointer-events-none p-4 bg-black/40 backdrop-blur-sm hidden opacity-0 transition-all duration-300">
+        <div class="bg-white w-full max-w-md h-[460px] max-h-[80vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col pointer-events-auto transform transition-all duration-300 translate-y-10 scale-95">
+            <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-gradient-to-r from-sky-600 to-blue-700 rounded-t-3xl text-white">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bot" class="w-4 h-4 text-sky-100"></i>
+                    <h3 class="font-extrabold text-xs uppercase tracking-wider">Suporte de Ombro e Tendão</h3>
+                </div>
+                <button onclick="toggleChat()" class="p-1 hover:bg-white/20 rounded-lg transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50 no-scrollbar">
+                <div class="flex justify-start">
+                    <div class="max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed bg-white text-slate-700 shadow-sm border border-slate-100 rounded-bl-none">
+                        Olá! Sou o assistente virtual do Dr. João Paulo. Posso te orientar sobre as dúvidas mais comuns de casa. Pergunte sobre: <strong>"dor no treino"</strong>, <strong>"como dormir"</strong>, <strong>"gelo"</strong>, <strong>"alongar"</strong> ou <strong>"estalos"</strong>.
+                    </div>
+                </div>
+            </div>
+            <form onsubmit="sendMessage(event)" class="p-3 bg-white border-t border-slate-100 rounded-b-3xl flex gap-2">
+                <input id="chat-input" type="text" placeholder="Escreva sua dúvida clínica..." class="flex-1 bg-slate-100 rounded-xl px-4 text-xs focus:ring-1 focus:ring-sky-500 focus:outline-none">
+                <button type="submit" class="bg-sky-600 text-white p-3 rounded-xl active:scale-95 transition-all"><i data-lucide="send" class="w-4 h-4"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICAÇÃO TOAST CUSTOMIZADA -->
+    <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-950 text-white text-[11px] px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2.5 transition-all duration-300 opacity-0 scale-95 pointer-events-none">
+        <span id="toast-icon" class="text-sky-400"><i class="fa-solid fa-circle-check"></i></span>
+        <span id="toast-message" class="font-bold">Tempo concluído!</span>
+    </div>
+
+    <!-- SCRIPT DO SISTEMA DE CONTROLE INTEGRADO -->
+    <script>
+        // CONFIGURAÇÃO DO ESTADO DE REGISTROS
+        let currentTab = 0;
+        let selectedPainLogValue = null;
+        let evolutionLogs = [];
+        let lastWorkoutTime = null;
+        let notified6h = false;
+        let notified48h = false;
+
+        // Estado do Cronômetro de Compressa
+        let compressTimer = null;
+        let compressTotalSeconds = 15 * 60; 
+        let compressTimeRemaining = 15 * 60;
+        let timerEndTime = null; 
+        let compressIsRunning = false;
+
+        // Controle de Wakelock e Áudio
+        let wakeLock = null;
+        let audioCtx = null;
+
+        // Mensagens motivacionais do Dr. João Paulo
+        const motivationQuotes = [
+            "A consistência é o que transforma o esforço em melhora de verdade. Seguir as orientações leva à sua recuperação total! 💪", 
+            "Cada grau de movimento ganho de forma controlada é uma vitória do seu tratamento. Respeite as orientações! 🎯",
+            "Mover sem dor aguda é o melhor estimulante. Faça as orientações propostas respirando fundo e soltando os ombros. 🧘‍♂️",
+            "Seu ombro responde a pequenos e corretos estímulos diários. Mantenha o foco nas orientações de casa! 🚀",
+            "A paciência e o seguimento correto do guia superam a pressa na sua reabilitação. 🌱",
+            "Lembre-se de manter os ombros relaxados e longe das orelhas hoje. Respire fundo! 🦁"
+        ];
+
+        // Respostas do assistente robô com base em palavras-chave
+        const botResponses = [
+            { keywords: ["dor", "dói", "doendo", "pontada", "reativa"], response: "Dor leve a moderada durante o treino (até nota 3 ou 4 de 10) é aceitável se ela regredir ao seu normal em até 24 horas. Pontadas agudas que travam o braço indicam excesso. Reduza as cargas e aplique gelo." },
+            { keywords: ["dormir", "posição", "noite", "deitar", "deito"], response: "Nunca durma sobre o ombro machucado. Durma de costas apoiando um travesseiro debaixo do braço dolorido, ou de lado sobre o braço bom, abraçando um travesseiro para apoiar o punho e o cotovelo." },
+            { keywords: ["gelo", "frio", "calor", "quente", "compressa"], response: "O GELO é analgésico e serve para dores persistentes (Fase 1). O CALOR serve para relaxar e preparar a articulação antes dos exercícios de fortalecimento (Fase 2). Use de 15 a 20 minutos." },
+            { keywords: ["alongamento", "alongar", "puxar", "flexibilidade"], response: "Evite alongar de forma forçada na fase aguda (como puxar o braço cruzando o peito). Isso pode aumentar a compressão física nos tendões inflamados e piorar o quadro." },
+            { keywords: ["estalo", "estalar", "rangendo", "barulho"], response: "Estalos mecânicos e sem dor são normais e decorrem do deslizamento de tendões. Se o estalo gerar pontada dolorosa profunda, consulte o Dr. João Paulo." },
+            { keywords: ["descanso", "treino", "frequência", "intervalo", "dias"], response: "Isometrias leves podem ser diárias. Fortalecimentos com peso exigem o intervalo de 48h (dias alternados) para regenerar e remodelar o colágeno do tendão." },
+            { keywords: ["ola", "oi", "bom dia", "ajuda"], response: "Olá! Sou o assistente de recuperação. Posso te ajudar com dúvidas de dor, compressas, posturas de dormir ou treinos. O que quer saber?" }
+        ];
+
+        // INICIALIZADOR
+        window.onload = function() {
+            loadFromLocalStorage();
+            switchTab(0);
+            updateNotificationBtnUI();
+            
+            // Loop de atualização das janelas de repouso (a cada 1s)
+            setInterval(() => {
+                if (currentTab === 2 && lastWorkoutTime) {
+                    updateWorkoutTrackerDisplay();
+                }
+            }, 1000);
+
+            // Escuta mudanças de aba/minimização do celular
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+            window.addEventListener('click', unlockAudioContext, { once: true });
+            window.addEventListener('touchstart', unlockAudioContext, { once: true });
+        };
+
+        // SAVE & LOAD LOCAL STORAGE
+        function saveToLocalStorage() {
+            localStorage.setItem('fisiolar_current_tab', currentTab);
+            localStorage.setItem('fisiolar_evolution_logs', JSON.stringify(evolutionLogs));
+            localStorage.setItem('fisiolar_notified_6h', notified6h);
+            localStorage.setItem('fisiolar_notified_48h', notified48h);
+            if (lastWorkoutTime) {
+                localStorage.setItem('fisiolar_last_workout_time', lastWorkoutTime);
+            } else {
+                localStorage.removeItem('fisiolar_last_workout_time');
+            }
+            updateGlobalProgress();
+        }
+
+        function loadFromLocalStorage() {
+            if (localStorage.getItem('fisiolar_current_tab')) {
+                currentTab = parseInt(localStorage.getItem('fisiolar_current_tab'));
+            }
+            if (localStorage.getItem('fisiolar_evolution_logs')) {
+                evolutionLogs = JSON.parse(localStorage.getItem('fisiolar_evolution_logs'));
+            }
+            if (localStorage.getItem('fisiolar_notified_6h')) {
+                notified6h = localStorage.getItem('fisiolar_notified_6h') === 'true';
+            }
+            if (localStorage.getItem('fisiolar_notified_48h')) {
+                notified48h = localStorage.getItem('fisiolar_notified_48h') === 'true';
+            }
+            if (localStorage.getItem('fisiolar_last_workout_time')) {
+                lastWorkoutTime = localStorage.getItem('fisiolar_last_workout_time');
+            }
+        }
+
+        function unlockAudioContext() {
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (e) {
+                console.log("AudioContext bloqueado.");
+            }
+        }
+
+        function handleVisibilityChange() {
+            if (!document.hidden && compressIsRunning && timerEndTime) {
+                const now = Date.now();
+                const diffSeconds = Math.max(0, Math.round((timerEndTime - now) / 1000));
+                compressTimeRemaining = diffSeconds;
+                if (compressTimeRemaining <= 0) {
+                    finishCompressTimer();
+                } else {
+                    updateCompressTimerDisplay();
+                }
+            }
+        }
+
+        // PROGRESSO GLOBAL COM BASE EM TAREFAS CONCLUÍDAS DO DIÁRIO
+        function updateGlobalProgress() {
+            // Progresso calculado com base no preenchimento do diário (Meta ideal: Pelo menos 5 registros)
+            let logsCount = evolutionLogs.length;
+            let percent = Math.min(100, Math.round((logsCount / 5) * 100));
+            
+            const circle = document.getElementById('progress-ring');
+            const progressText = document.getElementById('global-progress-text');
+            
+            if (progressText) progressText.innerText = `${percent}%`;
+            if (circle) {
+                const circumference = 251.2; // 2 * pi * 40
+                const offset = circumference - (percent / 100) * circumference;
+                circle.style.strokeDashoffset = offset;
+            }
+        }
+
+        // NAVEGAÇÃO DE ABAS REESTRUTURADA
+        function switchTab(tabId) {
+            currentTab = tabId;
+            saveToLocalStorage();
+            
+            // Atualizar status visual das abas
+            [0, 1, 2, 3].forEach(id => {
+                const btn = document.getElementById(`btn-tab-${id}`);
+                if (id === tabId) {
+                    btn.className = "flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all bg-slate-900 text-white shadow-md scale-105";
+                } else {
+                    btn.className = "flex-1 py-3 px-3 rounded-xl text-[10px] font-black transition-all text-slate-500 hover:bg-white/50";
+                }
+            });
+
+            // Animar transição de conteúdo
+            const container = document.getElementById('tab-content');
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // Trigger reflow
+            container.classList.add('fade-in');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (tabId === 0) {
+                renderHome(container);
+            } else if (tabId === 1) {
+                renderPhase1(container);
+            } else if (tabId === 2) {
+                renderPhase2(container);
+            } else if (tabId === 3) {
+                renderDiary(container);
+            }
+
+            lucide.createIcons();
+            updateGlobalProgress();
+        }
+
+        // TELA INICIAL (ESTILO DO SEU PORTAL ANTIGO COM O MITO DO REPOUSO)
+        function renderHome(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-500 to-blue-600"></div>
+                    
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500 animate-pulse"></span>
+                        <span class="text-[9px] font-black uppercase tracking-wider text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">Guia de Recuperação Domiciliar</span>
+                    </div>
+                    
+                    <h1 class="text-xl font-black text-slate-800 tracking-tight leading-snug">Bem-vindo ao seu Canal de Reabilitação!</h1>
+                    
+                    <p class="text-slate-600 text-xs mt-3 leading-relaxed font-medium">
+                        Este portal foi desenvolvido especialmente para você, meu paciente, com o objetivo de apoiar e orientar a realização correta das suas tarefas e exercícios prescritos para casa. O nosso plano de ação é focado no movimento orientado de forma individualizada, garantindo que você continue evoluindo com total segurança e suporte direto fora do consultório.
+                    </p>
+
+                    <!-- Quadrantes de Perfil Clínico para Escaneabilidade -->
+                    <div class="grid grid-cols-1 gap-3 mt-4">
+                        <div class="bg-sky-50/40 p-4 rounded-xl border border-sky-100/50 flex gap-3">
+                            <span class="text-lg shrink-0 mt-0.5">⚡</span>
+                            <div>
+                                <h4 class="text-xs font-black text-slate-800">Dores Agudas e Crise (Fase 1)</h4>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-normal">Para quem está em fase de muita sensibilidade, com dor em repouso e pontadas constantes ao movimentar.</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/50 flex gap-3">
+                            <span class="text-lg shrink-0 mt-0.5">💪</span>
+                            <div>
+                                <h4 class="text-xs font-black text-slate-800">Fortalecimento e Carga (Fase 2)</h4>
+                                <p class="text-[10px] text-slate-500 mt-1 leading-normal">Para quem já superou a dor de repouso e precisa devolver a força tecidual e amplitude com pesos leves de forma progressiva.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- O Mito do Repouso (Acolhedor e Educativo) -->
+                    <div class="mt-4 p-4 bg-amber-50/40 border-l-4 border-amber-500 rounded-r-xl">
+                        <p class="text-[11px] text-amber-800 leading-relaxed font-medium">
+                            💡 <strong>O Mito do Repouso:</strong> O repouso absoluto enfraquece a articulação do ombro. O verdadeiro remédio para cicatrizar os tendões está no movimento inteligente, controlado e bem dosado prescrito no consultório.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Card Dose Diária Motivacional -->
+                <div id="motivation-card" class="bg-gradient-to-r from-sky-600 to-blue-700 rounded-2xl p-5 text-white shadow-md relative overflow-hidden">
+                     <div class="flex items-center gap-1.5 mb-1.5 opacity-80"><i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span class="text-[9px] font-black uppercase tracking-wider">Pilar Motivacional</span></div>
+                     <p id="mot-text" class="text-xs font-medium mb-3.5 opacity-90">Vamos dar mais um passo na evolução do seu ombro em casa?</p>
+                     <button onclick="getMotivation()" class="bg-white/20 hover:bg-white/30 px-3.5 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1.5 transition-colors active:scale-95"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Receber Mensagem do Fisio</button>
+                </div>
+
+                <!-- Card Regra de Ouro das 24 Horas -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-start gap-3 border-b border-slate-100 pb-4">
+                        <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 shrink-0"><i data-lucide="lightbulb" class="w-4 h-4"></i></div>
+                        <div>
+                            <h2 class="text-sm font-black text-slate-800 leading-tight">🛡️ O Termômetro de Segurança das 24h</h2>
+                            <p class="text-slate-400 text-[10px] font-medium mt-1">Avalie o estímulo diário e descubra se o ombro respondeu de forma correta.</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 text-xs leading-relaxed font-medium">Sentir uma dor leve a moderada (até <strong>nota 3 ou 4</strong>) é tolerável ao realizar esforços. O marcador real de segurança é se essa dor regride de volta ao seu nível estável normal em 24 horas.</p>
+                    
+                    <!-- Widget do Termômetro -->
+                    <div class="bg-slate-50 p-4 rounded-xl space-y-3 border border-slate-200/60">
+                        <div class="flex items-center justify-between pb-1">
+                            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5 text-blue-600"></i> Autoavaliação de Dor</span>
+                            <span id="pain-val" class="text-xs font-black bg-blue-100 text-blue-700 px-2.5 py-0.5 rounded-full">3/10</span>
+                        </div>
+                        <input type="range" id="pain-slider" min="0" max="10" value="3" oninput="calculatePainResponse()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                        <div id="pain-eval-box" class="p-3 rounded-lg text-xs leading-relaxed transition-colors duration-300">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Credenciais do Responsável Clínico -->
+                <div class="p-5 bg-slate-100/75 rounded-2xl border border-slate-200/50 text-center">
+                    <h4 class="text-[9px] font-black text-slate-700 uppercase tracking-widest mb-1">Fisioterapeuta Responsável</h4>
+                    <p class="text-[10px] text-slate-400 leading-relaxed mb-3">Acompanhamento e consultoria domiciliar integrada.</p>
+                    <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white rounded-full border border-slate-200 shadow-sm">
+                        <div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <p class="text-[9px] font-bold text-slate-600 uppercase tracking-wider">Dr. João Paulo Cardozo | CREFITO-2</p>
+                    </div>
+                </div>
+            `;
+            calculatePainResponse();
+        }
+
+        // TELA DA FASE 1 (CRISE / ALTA SENSIBILIDADE)
+        function renderPhase1(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+                    <span class="inline-block px-2.5 py-0.5 bg-blue-50 border border-blue-100 text-blue-700 rounded-full text-[9px] font-bold uppercase mb-1 tracking-wider shadow-sm">Fase de Alta Irritabilidade</span>
+                    <h2 class="text-xl font-black text-slate-900 leading-tight">FASE 1: 🛡️ Modulação de Dor Extrema</h2>
+                    <p class="text-slate-600 text-xs leading-relaxed">
+                        Aqui a dor é persistente, surge com facilidade em movimentos rotineiros e demora a passar. Nosso foco total é diminuir a reatividade tecidual, proteger a articulação e realizar apenas ativações estáticas.
+                    </p>
+                </div>
+
+                <!-- Resumo de Bolso - Fase 1 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
+                        <i data-lucide="notebook-text" class="text-sky-600 w-4 h-4"></i> 📋 Resumo de Bolso para o Paciente
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Condição Atual</span>
+                            <span class="font-extrabold text-slate-700">Muita dor / Fase de Crise</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Tipo de Compressa</span>
+                            <span class="font-extrabold text-blue-600">Gelo (15-20 min) várias vezes ao dia</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Modelo de Exercício</span>
+                            <span class="font-extrabold text-slate-700">Exercícios parados (Isométricos)</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Frequência Ideal</span>
+                            <span class="font-extrabold text-slate-700">Todos os dias (1 a 2x)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orientação dos Exercícios da Fase 1 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
+                        <i data-lucide="dumbbell" class="text-sky-600 w-4 h-4"></i> 🎯 Orientação para os Exercícios
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                        Realize os exercícios específicos passados por mim no consultório. Nesta fase aguda, todos eles devem ser <strong>estáticos (Isométricos)</strong>: você fará força constante contra a parede ou batente, mas <strong>sem mexer o braço do lugar</strong>.
+                    </p>
+                    <div class="p-3 bg-sky-50/50 rounded-xl border border-sky-100 flex items-start gap-2.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-sky-600 mt-0.5 shrink-0"></i>
+                        <p class="text-[11px] text-sky-800 leading-relaxed">
+                            <strong>Efeito Analgésico Direto:</strong> Manter uma força estática leve a moderada por 30 a 45 segundos acalma as terminações nervosas do tendão sem causar atrito mecânico na bursa ou articulação. Mantenha os ombros relaxados e longe das orelhas.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bloco do Cronômetro de Compressa (Gelo) -->
+                ${renderCompressTimerCard("Gelo", "Crioterapia de Alívio", "Aplique por 15-20 minutos, de 3 a 4 vezes ao dia. O gelo gera analgesia local importante por reduzir a condução dos estímulos de dor.")}
+
+                <!-- O que evitar na Fase 1 -->
+                <div class="bg-red-50 p-5 rounded-2xl border border-red-100 space-y-3">
+                    <div class="flex items-center space-x-2 text-red-700">
+                        <i class="fa-solid fa-ban text-lg"></i>
+                        <h3 class="font-bold text-xs uppercase tracking-wider">O que EVITAR na Fase 1</h3>
+                    </div>
+                    <ul class="space-y-2.5 text-xs text-red-800 leading-relaxed font-medium">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-red-600 mt-0.5"><i class="fa-solid fa-circle-xmark"></i></span>
+                            <span><strong>NÃO faça alongamentos fortes:</strong> Puxar o braço cruzando o peito gera estresse compressivo direto no tendão sensibilizado, prolongando a crise.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-red-600 mt-0.5"><i class="fa-solid fa-circle-xmark"></i></span>
+                            <span><strong>NÃO force pesos ou elásticos rápidos:</strong> Movimentos dinâmicos repetitivos irritam as bursas e tendões nessa fase aguda.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Dica Postural -->
+                <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex items-start space-x-3">
+                    <span class="text-blue-600 mt-0.5"><i class="fa-solid fa-circle-info text-base"></i></span>
+                    <div class="space-y-1">
+                        <h4 class="text-xs font-bold text-blue-900">Como dormir na Fase Aguda</h4>
+                        <p class="text-xs text-blue-800 leading-relaxed">Evite deitar sobre o ombro machucado. Durma de costas apoiando um travesseiro leve debaixo do braço dolorido, ou de lado sobre o braço bom, abraçando firmemente um travesseiro alto.</p>
+                    </div>
+                </div>
+            `;
+            updateCompressTimerDisplay();
+        }
+
+        // TELA DA FASE 2 (FORTALECIMENTO / GANHO DE CAPACIDADE)
+        function renderPhase2(container) {
+            container.innerHTML = `
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-4">
+                    <span class="inline-block px-2.5 py-0.5 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-[9px] font-bold uppercase mb-1 tracking-wider shadow-sm">Fase Crônica / Baixa Irritabilidade</span>
+                    <h2 class="text-xl font-black text-slate-900 leading-tight">FASE 2: 💪 Fortalecimento e Carga Lenta</h2>
+                    <p class="text-slate-600 text-xs leading-relaxed">
+                        Sua dor em repouso sumiu e ela só aparece em esforços elevados. O tendão agora exige carga lenta (HSR - Heavy Slow Resistance, subindo em 3s e descendo em 3s) para reorganizar as fibras de colágeno.
+                    </p>
+                </div>
+
+                <!-- Resumo de Bolso - Fase 2 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
+                        <i data-lucide="notebook-text" class="text-indigo-600 w-4 h-4"></i> 📋 Resumo de Bolso para o Paciente
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5 text-[11px] leading-relaxed">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Condição Atual</span>
+                            <span class="font-extrabold text-slate-700">Fase de Fortalecimento</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Tipo de Compressa</span>
+                            <span class="font-extrabold text-orange-600">Calor (15-20 min) antes do treino</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Modelo de Exercício</span>
+                            <span class="font-extrabold text-slate-700">Movimento e peso (Lentos)</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="text-[9px] font-bold text-slate-400 uppercase block">Frequência Ideal</span>
+                            <span class="font-extrabold text-slate-700">Dias alternados (3x na semana)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orientação dos Exercícios da Fase 2 -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-2 border-b border-slate-50 pb-2.5">
+                        <i data-lucide="dumbbell" class="text-indigo-600 w-4 h-4"></i> 🎯 Orientação para os Exercícios
+                    </h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-medium">
+                        Realize as sessões de força com os elásticos ou pesos que passei para você no consultório. O segredo mecânico para fortalecer o tendão sem gerar atrito ou inflamação é fazer o movimento com <strong>velocidade controlada e pesada (HSR)</strong>.
+                    </p>
+                    <div class="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 flex items-start gap-2.5">
+                        <i data-lucide="timer" class="w-4 h-4 text-indigo-600 mt-0.5 shrink-0"></i>
+                        <p class="text-[11px] text-indigo-800 leading-relaxed">
+                            <strong>A Regra dos 6 Segundos por Repetição:</strong> 
+                            Sempre que realizar uma repetição, suba a carga contando lentamente <strong>1, 2, 3 segundos</strong>, e desça segurando a volta por mais <strong>1, 2, 3 segundos</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bloco do Cronômetro de Compressa (Calor) -->
+                ${renderCompressTimerCard("Calor", "Termoterapia de Preparação", "Aplique bolsa quente por 15-20 minutos imediatamente antes dos treinos. O calor diminui a rigidez e melhora a plasticidade dos tecidos.")}
+
+                <!-- Controle de Treino e Descanso 48h -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center space-x-2 text-indigo-600">
+                        <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-xs uppercase tracking-wider">Controle de Treino & Descanso 48h</h3>
+                            <p class="text-[10px] text-slate-400 font-medium">Evite a sobrecarga de tendões</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-4">
+                        <div id="workout-empty-state" class="text-center py-4 space-y-3">
+                            <p class="text-xs text-slate-500 font-medium">Você ainda não registrou nenhum treino de ombro hoje.</p>
+                            <button onclick="registerWorkoutNow()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-xs rounded-xl transition-all shadow-md flex items-center justify-center space-x-2">
+                                <i class="fa-solid fa-dumbbell"></i>
+                                <span>Marcar Treino Concluído!</span>
+                            </button>
+                            <button onclick="toggleManualWorkoutTime(true)" class="text-[10px] text-indigo-600 font-bold hover:underline block mx-auto">
+                                Treinou em outro horário? Ajustar
+                            </button>
+                        </div>
+
+                        <div id="workout-active-state" class="hidden space-y-4">
+                            <div class="flex justify-between items-center text-xs pb-2 border-b border-slate-200/60">
+                                <span class="text-slate-500 font-semibold">Horário do Treino:</span>
+                                <span id="workout-timestamp-display" class="font-bold text-slate-800">-</span>
+                            </div>
+
+                            <!-- Proteção de Carga 6h -->
+                            <div id="window-6h-card" class="p-3 rounded-xl border transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <span id="window-6h-icon" class="text-base"></span>
+                                        <span class="font-bold text-xs text-slate-800">Proteção Pós-Treino (6h)</span>
+                                    </div>
+                                    <span id="window-6h-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase"></span>
+                                </div>
+                                <p id="window-6h-text" class="text-[11px] mt-1.5 leading-relaxed text-slate-600"></p>
+                                <div id="window-6h-countdown" class="text-[11px] font-extrabold mt-1 text-slate-800"></div>
+                                <button onclick="addWorkoutCalendarReminder('6h')" class="mt-2 w-full py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-[10px] font-bold flex items-center justify-center space-x-1.5 border border-amber-200/50 transition-all">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                    <span>Ativar Alarme de 6h na Agenda do Celular</span>
+                                </button>
+                            </div>
+
+                            <!-- Descanso Fisiológico 48h -->
+                            <div id="window-48h-card" class="p-3 rounded-xl border transition-all duration-300">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center space-x-2">
+                                        <span id="window-48h-icon" class="text-base"></span>
+                                        <span class="font-bold text-xs text-slate-800">Descanso Fisiológico (48h)</span>
+                                    </div>
+                                    <span id="window-48h-badge" class="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase"></span>
+                                </div>
+                                <p id="window-48h-text" class="text-[11px] mt-1.5 leading-relaxed text-slate-600"></p>
+                                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-2.5">
+                                    <div id="window-48h-progress" class="bg-indigo-600 h-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                                <div id="window-48h-countdown" class="text-[11px] font-extrabold mt-1 text-slate-800"></div>
+                                <button onclick="addWorkoutCalendarReminder('48h')" class="mt-2 w-full py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[10px] font-bold flex items-center justify-center space-x-1.5 border border-indigo-200/50 transition-all">
+                                    <i class="fa-solid fa-calendar-plus"></i>
+                                    <span>Ativar Alarme de 48h na Agenda do Celular</span>
+                                </button>
+                            </div>
+
+                            <div class="flex space-x-2 pt-1">
+                                <button onclick="registerWorkoutNow()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-[10px] rounded-lg transition-all flex items-center justify-center space-x-1.5 shadow-sm">
+                                    <i class="fa-solid fa-rotate-right"></i>
+                                    <span>Novo Treino</span>
+                                </button>
+                                <button onclick="toggleManualWorkoutTime(true)" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-[10px] rounded-lg transition-all">Ajustar Hora</button>
+                                <button onclick="clearWorkoutTime()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[10px] rounded-lg transition-all"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Form de Ajuste Manual de Horas -->
+                        <div id="manual-workout-form" class="hidden p-3 bg-white border border-slate-200 rounded-xl space-y-2.5">
+                            <label class="block text-[10px] font-bold text-slate-700 uppercase tracking-wider">Momento exato do treino:</label>
+                            <input type="datetime-local" id="manual-workout-datetime" class="w-full p-2 text-xs border border-slate-200 rounded-lg focus:ring-1 focus:ring-indigo-500 focus:outline-none bg-slate-50 text-slate-800">
+                            <div class="flex space-x-2">
+                                <button onclick="saveManualWorkoutTime()" class="flex-1 py-1.5 bg-indigo-600 text-white font-bold text-[11px] rounded-lg shadow-sm">Salvar Registro</button>
+                                <button onclick="toggleManualWorkoutTime(false)" class="px-3 py-1.5 bg-slate-100 text-slate-500 text-[11px] rounded-lg">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- O que evitar na Fase 2 -->
+                <div class="bg-red-50 p-5 rounded-2xl border border-red-100 space-y-3">
+                    <div class="flex items-center space-x-2 text-red-700">
+                        <i class="fa-solid fa-ban text-lg"></i>
+                        <h3 class="font-bold text-xs uppercase tracking-wider">O que EVITAR na Fase 2</h3>
+                    </div>
+                    <ul class="space-y-2.5 text-xs text-red-800 leading-relaxed font-medium">
+                        <li class="flex items-start space-x-2">
+                            <span class="text-red-600 mt-0.5"><i class="fa-solid fa-circle-xmark"></i></span>
+                            <span><strong>NÃO evite movimentos por medo:</strong> A cinesiofobia (medo de mover) torna a articulação do ombro permanentemente fraca e rígida. Retorne aos poucos aos gestos normais.</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <span class="text-red-600 mt-0.5"><i class="fa-solid fa-circle-xmark"></i></span>
+                            <span><strong>NÃO treine força consecutivamente:</strong> Repetir sessões de fortalecimento sem 48h de repouso inflama o manguito de forma reativa.</span>
+                        </li>
+                    </ul>
+                </div>
+            `;
+            updateCompressTimerDisplay();
+            updateWorkoutTrackerDisplay();
+        }
+
+        // DESIGN COMPACTO DO CRONÔMETRO DE COMPRESSAS
+        function renderCompressTimerCard(title, subtitle, tip) {
+            return `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="p-2 bg-sky-50 text-sky-600 rounded-lg">
+                                <i class="fa-solid fa-clock"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">${subtitle}</h3>
+                                <p class="text-xs text-slate-400">Aplicação Domiciliar Recomendada</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col items-center text-center space-y-4">
+                        <p class="text-xs text-slate-600 text-left w-full leading-relaxed">${tip}</p>
+
+                        <div class="flex flex-col items-center justify-center space-y-3 pt-2 w-full border-t border-slate-200/60">
+                            <div class="flex items-center space-x-5">
+                                <div class="relative flex items-center justify-center">
+                                    <svg class="w-20 h-20 transform -rotate-90">
+                                        <circle cx="40" cy="40" r="35" stroke="#e2e8f0" stroke-width="5" fill="transparent" />
+                                        <circle id="timer-progress" cx="40" cy="40" r="35" stroke="#0284c7" stroke-width="5" fill="transparent" 
+                                                stroke-dasharray="220" stroke-dashoffset="0" class="transition-all duration-300" />
+                                    </svg>
+                                    <span id="compress-time-display" class="absolute font-bold text-slate-800 text-sm">15:00</span>
+                                </div>
+
+                                <div class="flex flex-col space-y-1.5">
+                                    <button onclick="toggleCompressTimer()" id="btn-timer" class="px-4 py-1.5 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-xs font-bold rounded-lg transition-all shadow-sm">
+                                        <i class="fa-solid fa-play mr-1"></i> Iniciar
+                                    </button>
+                                    <button onclick="resetCompressTimer()" class="px-4 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold rounded-lg transition-all">
+                                        <i class="fa-solid fa-arrow-rotate-left mr-1"></i> Resetar
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="flex space-x-3 text-[11px]">
+                                <button onclick="setCompressDuration(15)" id="btn-dur-15" class="px-3 py-1 rounded-full border border-sky-600 bg-sky-50 text-sky-700 font-semibold transition-all">15 Minutos</button>
+                                <button onclick="setCompressDuration(20)" id="btn-dur-20" class="px-3 py-1 rounded-full border border-slate-200 text-slate-500 font-semibold transition-all">20 Minutos</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // TELA DO DIÁRIO DE EVOLUÇÃO (MONITOR DE DOR E ANOTAÇÕES)
+        function renderDiary(container) {
+            container.innerHTML = `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center space-x-2 text-sky-600">
+                        <i class="fa-solid fa-book-medical text-xl"></i>
+                        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">Seu Diário de Evolução</h3>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        Registre diariamente como o seu ombro se comportou com os treinos passados no consultório ou atividades normais.
+                    </p>
+
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-xs font-bold text-slate-700 uppercase">Qual o nível de dor hoje? (0 a 10)</label>
+                            
+                            <div class="grid grid-cols-6 gap-1">
+                                ${Array.from({length: 11}, (_, i) => `
+                                    <button onclick="selectLogPain(${i})" id="btn-pain-${i}" class="pain-btn py-2 text-xs font-extrabold rounded-lg border border-slate-200 bg-white hover:bg-sky-50 text-slate-700 transition-all">${i}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label for="log-note" class="block text-xs font-bold text-slate-700 uppercase">O que você sentiu? Exercícios doeram?</label>
+                            <textarea id="log-note" rows="3" placeholder="Ex: Senti dor leve na amplitude máxima do movimento de subida. No trabalho foi excelente e sem rigidez..." 
+                                      class="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 focus:outline-none bg-white text-slate-800 placeholder-slate-400"></textarea>
+                        </div>
+
+                        <button onclick="addDailyLog()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold text-xs rounded-xl transition-all shadow flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Salvar Evolução</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DASHBOARD DE ESTATÍSTICAS DO DIÁRIO -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-sm">Monitor de Evolução</h3>
+                                <p class="text-xs text-slate-400">Dados coletados</p>
+                            </div>
+                        </div>
+                        <button onclick="clearAllLogs()" class="text-[10px] text-red-500 hover:text-red-700 font-bold uppercase transition-colors">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Limpar Tudo
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Média de Dor</span>
+                            <span id="stats-avg-pain" class="text-xl font-black text-slate-800">-</span>
+                            <span class="text-[9px] text-slate-400 block" id="stats-avg-desc">Sem registros</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-100 text-center">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase block">Dias Ativos</span>
+                            <span id="stats-total-days" class="text-xl font-black text-slate-800">0</span>
+                            <span class="text-[9px] text-slate-400 block">Evoluções salvas</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Últimos Registros</h4>
+                        <div id="logs-container" class="space-y-2.5 max-h-[220px] overflow-y-auto pr-1 no-scrollbar">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+            `;
+            renderLogsList();
+        }
+
+        // TERMÔMETRO DE SEGURANÇA 24H (ALGORITMO DE ORIENTAÇÃO CLÍNICA)
+        function calculatePainResponse() {
+            const slider = document.getElementById('pain-slider');
+            const valDisplay = document.getElementById('pain-val');
+            const evalBox = document.getElementById('pain-eval-box');
+            if(!slider || !valDisplay || !evalBox) return;
+
+            const val = parseInt(slider.value);
+            valDisplay.innerText = val + "/10";
+
+            if (val <= 3) {
+                evalBox.className = "p-3 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-100/60 transition-colors duration-300 flex items-start gap-2";
+                evalBox.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>ZONA SAUDÁVEL:</strong> Sua dor está sob total controle. Os estímulos mecânicos aplicados estão perfeitamente dosados para o tendão e a reabilitação está segura.</div>`;
+            } else if (val <= 5) {
+                evalBox.className = "p-3 rounded-xl text-xs font-medium bg-amber-50 text-amber-800 border border-amber-100/60 transition-colors duration-300 flex items-start gap-2";
+                evalBox.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i><div><strong>ZONA DE ADAPTAÇÃO:</strong> Limite de segurança adequado. Mantenha os treinos, mas evite elevar os pesos ou repetições no momento. Foque no controle rigoroso.</div>`;
+            } else {
+                evalBox.className = "p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-800 border border-rose-100/60 transition-colors duration-300 flex items-start gap-2";
+                evalBox.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4 text-rose-500 shrink-0 mt-0.5"></i><div><strong>ZONA DE SOBRECARGA:</strong> Carga exagerada no ombro. Não se preocupe, o tendão é elástico e se recupera. Reduza o peso pela metade no próximo treino e use gelo por 20min.</div>`;
+            }
+            lucide.createIcons();
+        }
+
+        // PILAR MOTIVACIONAL DO DR. JOÃO PAULO
+        function getMotivation() {
+            const btn = document.querySelector('#motivation-card button');
+            const txt = document.getElementById('mot-text');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="animate-spin w-3 h-3"></i>`;
+            setTimeout(() => {
+                const randomMsg = motivationQuotes[Math.floor(Math.random() * motivationQuotes.length)];
+                txt.innerText = randomMsg;
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-3 h-3"></i> Receber Mensagem`;
+                lucide.createIcons();
+            }, 600);
+        }
+
+        // CRONÔMETRO DE COMPRESSA
+        function setCompressDuration(minutes) {
+            if (compressIsRunning) return;
+            compressTotalSeconds = minutes * 60;
+            compressTimeRemaining = compressTotalSeconds;
+            
+            const b15 = document.getElementById('btn-dur-15');
+            const b20 = document.getElementById('btn-dur-20');
+            
+            if (minutes === 15) {
+                b15.className = "px-3 py-1 rounded-full border border-sky-600 bg-sky-50 text-sky-700 font-semibold transition-all";
+                b20.className = "px-3 py-1 rounded-full border border-slate-200 text-slate-500 font-semibold transition-all";
+            } else {
+                b20.className = "px-3 py-1 rounded-full border border-sky-600 bg-sky-50 text-sky-700 font-semibold transition-all";
+                b15.className = "px-3 py-1 rounded-full border border-slate-200 text-slate-500 font-semibold transition-all";
+            }
+            updateCompressTimerDisplay();
+        }
+
+        function updateCompressTimerDisplay() {
+            const min = Math.floor(compressTimeRemaining / 60);
+            const sec = compressTimeRemaining % 60;
+            const display = document.getElementById('compress-time-display');
+            if (display) {
+                display.innerText = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            }
+            
+            const progress = document.getElementById('timer-progress');
+            if (progress) {
+                const dashOffset = 220 - (220 * compressTimeRemaining) / compressTotalSeconds;
+                progress.setAttribute('stroke-dashoffset', dashOffset);
+            }
+        }
+
+        function toggleCompressTimer() {
+            const btn = document.getElementById('btn-timer');
+            if (compressIsRunning) {
+                clearInterval(compressTimer);
+                compressIsRunning = false;
+                btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i> Iniciar`;
+            } else {
+                compressIsRunning = true;
+                btn.innerHTML = `<i class="fa-solid fa-pause mr-1"></i> Pausar`;
+                timerEndTime = Date.now() + (compressTimeRemaining * 1000);
+
+                compressTimer = setInterval(() => {
+                    const now = Date.now();
+                    compressTimeRemaining = Math.max(0, Math.round((timerEndTime - now) / 1000));
+                    
+                    if (compressTimeRemaining <= 0) {
+                        finishCompressTimer();
+                    } else {
+                        updateCompressTimerDisplay();
+                    }
+                }, 1000);
+            }
+        }
+
+        function finishCompressTimer() {
+            clearInterval(compressTimer);
+            compressIsRunning = false;
+            compressTimeRemaining = 0;
+            updateCompressTimerDisplay();
+            
+            const btn = document.getElementById('btn-timer');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i> Iniciar`;
+            
+            playBeep();
+            confetti({ particleCount: 120, spread: 60, origin: { y: 0.8 } });
+
+            triggerSystemNotification(
+                "FisioLar: Compressa Concluída! 🎉", 
+                `Seus ${compressTotalSeconds / 60} minutos de compressa foram cumpridos com sucesso!`
+            );
+            showToast("Compressa finalizada! Muito bem!", "snowflake");
+
+            if (wakeLock) wakeLock.release().then(() => wakeLock = null);
+        }
+
+        function resetCompressTimer() {
+            clearInterval(compressTimer);
+            compressIsRunning = false;
+            compressTimeRemaining = compressTotalSeconds;
+            updateCompressTimerDisplay();
+            const btn = document.getElementById('btn-timer');
+            if (btn) btn.innerHTML = `<i class="fa-solid fa-play mr-1"></i> Iniciar`;
+            if (wakeLock) wakeLock.release().then(() => wakeLock = null);
+        }
+
+        // CONTROLE DE TREINOS E REGISTROS DE DESCANSO 48H
+        function registerWorkoutNow() {
+            const now = new Date();
+            lastWorkoutTime = now.toISOString();
+            notified6h = false;
+            notified48h = false;
+            saveToLocalStorage();
+            updateWorkoutTrackerDisplay();
+            showToast("Treino de ombro registrado com sucesso!", "dumbbell");
+            confetti({ particleCount: 100, spread: 50, origin: { y: 0.8 } });
+
+            triggerSystemNotification(
+                "FisioLar: Treino de Ombro Registrado 💪", 
+                "Seus cronômetros de janela pós-esforço (6h) e descanso completo (48h) foram programados."
+            );
+        }
+
+        function clearWorkoutTime() {
+            if (confirm("Deseja mesmo remover o registro desse último treino?")) {
+                lastWorkoutTime = null;
+                notified6h = false;
+                notified48h = false;
+                saveToLocalStorage();
+                updateWorkoutTrackerDisplay();
+                showToast("Registro de treino apagado.", "trash-can");
+            }
+        }
+
+        function toggleManualWorkoutTime(show) {
+            const form = document.getElementById('manual-workout-form');
+            if (show) {
+                form.classList.remove('hidden');
+                const now = new Date();
+                const offset = now.getTimezoneOffset() * 60000;
+                document.getElementById('manual-workout-datetime').value = (new Date(now - offset)).toISOString().slice(0, 16);
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function saveManualWorkoutTime() {
+            const val = document.getElementById('manual-workout-datetime').value;
+            if(!val) {
+                showToast("Selecione data e hora corretas!", "triangle-exclamation");
+                return;
+            }
+            lastWorkoutTime = new Date(val).toISOString();
+            notified6h = false;
+            notified48h = false;
+            saveToLocalStorage();
+            updateWorkoutTrackerDisplay();
+            toggleManualWorkoutTime(false);
+            showToast("Registro ajustado com sucesso!", "clock");
+        }
+
+        // ATUALIZAÇÃO DA INTERFACE DOS CRONÔMETROS DO TREINO (FASE 2)
+        function updateWorkoutTrackerDisplay() {
+            const emptyState = document.getElementById('workout-empty-state');
+            const activeState = document.getElementById('workout-active-state');
+            if(!emptyState || !activeState) return;
+
+            if (!lastWorkoutTime) {
+                emptyState.classList.remove('hidden');
+                activeState.classList.add('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            activeState.classList.remove('hidden');
+
+            const workoutDate = new Date(lastWorkoutTime);
+            document.getElementById('workout-timestamp-display').innerText = workoutDate.toLocaleDateString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+
+            const now = new Date();
+            const diffHours = (now - workoutDate) / (1000 * 60 * 60);
+
+            // 6 Horas
+            const card6h = document.getElementById('window-6h-card');
+            const icon6h = document.getElementById('window-6h-icon');
+            const badge6h = document.getElementById('window-6h-badge');
+            const text6h = document.getElementById('window-6h-text');
+            const countdown6h = document.getElementById('window-6h-countdown');
+
+            if (diffHours >= 0 && diffHours < 6) {
+                card6h.className = "p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-1";
+                icon6h.innerHTML = `<i class="fa-solid fa-shield-halved text-amber-600 animate-pulse"></i>`;
+                badge6h.innerText = "Protegido";
+                badge6h.className = "px-2 py-0.5 rounded-full text-[8px] font-bold uppercase bg-amber-200 text-amber-800";
+                text6h.innerHTML = "⚠️ Evite carregar qualquer peso acima da linha do ombro ou erguer sacolas pesadas neste momento.";
+                
+                const remaining = Math.round((6 - diffHours) * 60);
+                countdown6h.innerText = `Livre de esforços em: ${Math.floor(remaining / 60)}h ${remaining % 60}m`;
+                countdown6h.classList.remove('hidden');
+            } else {
+                card6h.className = "p-3 rounded-xl border border-slate-100 bg-white space-y-1";
+                icon6h.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i>`;
+                badge6h.innerText = "Livre";
+                badge6h.className = "px-2 py-0.5 rounded-full text-[8px] font-bold uppercase bg-emerald-100 text-emerald-800";
+                text6h.innerText = "A janela crítica de 6h acabou. Movimentos normais do dia a dia estão totalmente liberados.";
+                countdown6h.classList.add('hidden');
+
+                if (!notified6h) {
+                    notified6h = true;
+                    saveToLocalStorage();
+                    triggerSystemNotification("FisioLar: Proteção de 6h Concluída! 🎉", "A janela de proteção acabou. Movimentos leves e cotidianos liberados!");
+                    playBeep();
+                }
+            }
+
+            // 48 Horas
+            const card48h = document.getElementById('window-48h-card');
+            const icon48h = document.getElementById('window-48h-icon');
+            const badge48h = document.getElementById('window-48h-badge');
+            const text48h = document.getElementById('window-48h-text');
+            const progress48h = document.getElementById('window-48h-progress');
+            const countdown48h = document.getElementById('window-48h-countdown');
+
+            if (diffHours >= 0 && diffHours < 48) {
+                card48h.className = "p-3 rounded-xl border border-indigo-100 bg-indigo-50/20 space-y-1";
+                icon48h.innerHTML = `<i class="fa-solid fa-hourglass-half text-indigo-500"></i>`;
+                badge48h.innerText = "Adaptando";
+                badge48h.className = "px-2 py-0.5 rounded-full text-[8px] font-bold uppercase bg-indigo-100 text-indigo-800";
+                text48h.innerText = "Seus tecidos estão se recuperando para ficarem mais resistentes.";
+                
+                const pct = Math.min(100, Math.max(0, (diffHours / 48) * 100));
+                progress48h.style.width = `${pct}%`;
+                progress48h.className = "bg-indigo-600 h-full transition-all duration-500";
+
+                const remaining = Math.round((48 - diffHours) * 60);
+                const releaseDate = new Date(workoutDate.getTime() + (48 * 60 * 60 * 1000));
+                countdown48h.innerText = `Próximo treino: ${releaseDate.toLocaleDateString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit' })} (Restam ${Math.floor(remaining / 60)}h ${remaining % 60}m)`;
+            } else {
+                card48h.className = "p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 space-y-1";
+                icon48h.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i>`;
+                badge48h.innerText = "Pronto";
+                badge48h.className = "px-2 py-0.5 rounded-full text-[8px] font-bold uppercase bg-emerald-100 text-emerald-800";
+                text48h.innerHTML = "💪 <strong>Pronto para nova carga!</strong> Seu ombro cumpriu o descanso fisiológico ideal.";
+                progress48h.style.width = "100%";
+                progress48h.className = "bg-emerald-500 h-full transition-all duration-500";
+                countdown48h.innerText = "Sinal verde para o próximo estímulo!";
+
+                if (!notified48h) {
+                    notified48h = true;
+                    saveToLocalStorage();
+                    triggerSystemNotification("FisioLar: Recuperação Concluída! 💪", "Os tendões completaram as 48h de recuperação e estão prontos!");
+                    playBeep();
+                }
+            }
+        }
+
+        // SUPORTE À AGENDA DO CELULAR (.ICS)
+        function addWorkoutCalendarReminder(type) {
+            if (!lastWorkoutTime) return;
+
+            const workoutDate = new Date(lastWorkoutTime);
+            let targetDate, title, description;
+
+            if (type === '6h') {
+                targetDate = new Date(workoutDate.getTime() + (6 * 60 * 60 * 1000));
+                title = "FisioLar: Fim da Proteção do Ombro";
+                description = "Sua janela de 6 horas pós-treino acabou. Movimentos cotidianos liberados!";
+            } else {
+                targetDate = new Date(workoutDate.getTime() + (48 * 60 * 60 * 1000));
+                title = "FisioLar: Ombro Pronto!";
+                description = "Descanso fisiológico de 48h cumprido. Você está pronto para o seu próximo treino de ombro.";
+            }
+
+            const dtStart = targetDate.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+            const dtEnd = new Date(targetDate.getTime() + (15 * 60 * 1000)).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+            const icsContent = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//FisioLar//NONSGML Lembrete//PT",
+                "BEGIN:VEVENT",
+                `UID:fisiolar-${Date.now()}-${type}@fisiolar.com`,
+                `DTSTART:${dtStart}`,
+                `DTEND:${dtEnd}`,
+                `SUMMARY:${title}`,
+                `DESCRIPTION:${description}`,
+                "BEGIN:VALARM",
+                "TRIGGER:-PT0M", 
+                "ACTION:DISPLAY",
+                "DESCRIPTION:Lembrete FisioLar",
+                "END:VALARM",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\n");
+
+            const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `lembrete_ombro_${type}.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Arquivo de calendário pronto! Salve-o na agenda do seu celular.", "calendar-check");
+        }
+
+        // DIÁRIO DE EVOLUÇÃO
+        function selectLogPain(value) {
+            selectedPainLogValue = value;
+            const btns = document.querySelectorAll('.pain-btn');
+            btns.forEach(btn => {
+                btn.className = "pain-btn py-2 text-xs font-extrabold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-all";
+            });
+
+            const activeBtn = document.getElementById(`btn-pain-${value}`);
+            if (value <= 3) {
+                activeBtn.className = "pain-btn py-2 text-xs font-extrabold rounded-lg bg-emerald-500 border-emerald-500 text-white scale-105 shadow-sm transition-all";
+            } else if (value <= 6) {
+                activeBtn.className = "pain-btn py-2 text-xs font-extrabold rounded-lg bg-amber-500 border-amber-500 text-white scale-105 shadow-sm transition-all";
+            } else {
+                activeBtn.className = "pain-btn py-2 text-xs font-extrabold rounded-lg bg-red-500 border-red-500 text-white scale-105 shadow-sm transition-all";
+            }
+        }
+
+        function addDailyLog() {
+            if (selectedPainLogValue === null) {
+                showToast("Por favor, selecione seu nível de dor!", "triangle-exclamation");
+                return;
+            }
+
+            const notes = document.getElementById('log-note').value.trim();
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            const newLog = {
+                id: Date.now(),
+                date: dateStr,
+                time: timeStr,
+                phase: currentTab === 1 ? 1 : 2,
+                pain: selectedPainLogValue,
+                notes: notes || "Tudo certo hoje, sem observações extras."
+            };
+
+            evolutionLogs.unshift(newLog);
+            saveToLocalStorage();
+            
+            document.getElementById('log-note').value = '';
+            selectedPainLogValue = null;
+            
+            renderLogsList();
+            showToast("Evolução diária salva no aparelho!", "circle-check");
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+        }
+
+        function renderLogsList() {
+            const container = document.getElementById('logs-container');
+            if(!container) return;
+            container.innerHTML = '';
+
+            if (evolutionLogs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 italic">Nenhum registro encontrado.</p>`;
+                updateStats('-', 0);
+                return;
+            }
+
+            evolutionLogs.forEach(log => {
+                let badgeColor = "bg-emerald-500";
+                if (log.pain > 3 && log.pain <= 6) badgeColor = "bg-amber-500";
+                if (log.pain > 6) badgeColor = "bg-red-500";
+
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="bg-slate-50/70 p-3 rounded-xl border border-slate-100 text-xs flex flex-col space-y-2 relative">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-[9px] bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded">Fase ${log.phase}</span>
+                                <span class="text-[9px] text-slate-400 font-medium">${log.date} às ${log.time}</span>
+                            </div>
+                            <button onclick="deleteLog(${log.id})" class="text-slate-300 hover:text-red-500 transition-colors">
+                                <i class="fa-solid fa-circle-xmark text-sm"></i>
+                            </button>
+                        </div>
+                        <div class="flex items-start justify-between space-x-3">
+                            <p class="text-slate-600 italic flex-grow">"${log.notes}"</p>
+                            <div class="flex flex-col items-center">
+                                <span class="${badgeColor} text-white font-extrabold w-6 h-6 rounded-full flex items-center justify-center text-[10px]">${log.pain}</span>
+                                <span class="text-[7px] text-slate-400 mt-0.5 uppercase font-bold">Dor</span>
+                            </div>
+                        </div>
+                    </div>
+                `);
+            });
+
+            const total = evolutionLogs.length;
+            const sumPain = evolutionLogs.reduce((acc, log) => acc + log.pain, 0);
+            const avg = (sumPain / total).toFixed(1);
+            updateStats(avg, total);
+        }
+
+        function deleteLog(logId) {
+            evolutionLogs = evolutionLogs.filter(log => log.id !== logId);
+            saveToLocalStorage();
+            renderLogsList();
+            showToast("Registro removido.", "trash-can");
+        }
+
+        function clearAllLogs() {
+            if (confirm("Deseja mesmo zerar todo o seu histórico?")) {
+                evolutionLogs = [];
+                saveToLocalStorage();
+                renderLogsList();
+                showToast("Histórico limpo.", "trash-can");
+            }
+        }
+
+        function updateStats(avg, total) {
+            const avgDisplay = document.getElementById('stats-avg-pain');
+            const descDisplay = document.getElementById('stats-avg-desc');
+            const totalDisplay = document.getElementById('stats-total-days');
+
+            if(!avgDisplay || !totalDisplay) return;
+
+            totalDisplay.innerText = total;
+            
+            if (avg === '-') {
+                avgDisplay.innerText = '-';
+                descDisplay.innerText = 'Sem registros';
+                avgDisplay.className = "text-xl font-black text-slate-800";
+                return;
+            }
+
+            avgDisplay.innerText = avg;
+            if (avg <= 3) {
+                avgDisplay.className = "text-xl font-black text-emerald-500";
+                descDisplay.innerText = "Recuperação saudável";
+            } else if (avg <= 6) {
+                avgDisplay.className = "text-xl font-black text-amber-500";
+                descDisplay.innerText = "Atenção a esforços";
+            } else {
+                avgDisplay.className = "text-xl font-black text-red-500";
+                descDisplay.innerText = "Fale com Dr. João Paulo";
+            }
+        }
+
+        // COMPARTILHAR DIÁRIO COM DR. JOÃO PAULO (WHATSAPP)
+        function shareLogs() {
+            if (evolutionLogs.length === 0) {
+                showToast("Você ainda não salvou evoluções para compartilhar!", "triangle-exclamation");
+                return;
+            }
+
+            let textMessage = `*Diário de Reabilitação do Ombro | Dr. João Paulo*\n\n`;
+            textMessage += `Minha evolução clínica monitorada em casa:\n`;
+            textMessage += `----------------------------------------\n\n`;
+
+            if (lastWorkoutTime) {
+                const workoutDate = new Date(lastWorkoutTime);
+                textMessage += `💪 *Último Treino (Fase 2):* ${workoutDate.toLocaleDateString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}\n`;
+                const diffHours = (new Date() - workoutDate) / (1000 * 60 * 60);
+                textMessage += `⏳ Status do Descanso: *${diffHours >= 48 ? "Recuperado / Sinal Verde" : "Em andamento / Descansando"}*\n`;
+                textMessage += `----------------------------------------\n\n`;
+            }
+
+            evolutionLogs.forEach((log) => {
+                textMessage += `📅 *${log.date}* (${log.time}) | *Dor: ${log.pain}/10*\n`;
+                textMessage += `• Fase Ativa: Fase ${log.phase}\n`;
+                textMessage += `• Relato: _"${log.notes}"_\n`;
+                textMessage += `----------------------------------------\n`;
+            });
+
+            window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(textMessage)}`, '_blank');
+        }
+
+        // ASSISTENTE DE TENDÃO (CHATBOT FLUTUANTE)
+        function toggleChat() {
+            const modal = document.getElementById('chat-modal');
+            const content = modal.querySelector('div');
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    content.classList.remove('translate-y-10', 'scale-95');
+                }, 15);
+            } else {
+                modal.classList.add('opacity-0');
+                content.classList.add('translate-y-10', 'scale-95');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        function sendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.toLowerCase().trim();
+            if(!text) return;
+            
+            const chatBox = document.getElementById('chat-messages');
+            chatBox.innerHTML += `<div class="flex justify-end"><div class="max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed bg-sky-600 text-white rounded-br-none shadow">${input.value}</div></div>`;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const loadingId = 'load-' + Date.now();
+            chatBox.innerHTML += `<div id="${loadingId}" class="flex justify-start"><div class="p-3"><i data-lucide="loader-2" class="animate-spin text-sky-500 w-4 h-4"></i></div></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                document.getElementById(loadingId).remove();
+                let reply = "Entendi sua dúvida. Como se trata de um detalhe muito particular, recomendo enviar seu diário para análise detalhada do Dr. João Paulo ou consultar na próxima sessão.";
+                for (let item of botResponses) {
+                    if (item.keywords.some(k => text.includes(k))) { reply = item.response; break; }
+                }
+                chatBox.innerHTML += `<div class="flex justify-start"><div class="max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed bg-white text-slate-700 shadow-sm border border-slate-100 rounded-bl-none">${reply}</div></div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+                lucide.createIcons();
+            }, 800);
+        }
+
+        // TOAST NOTIFICATIONS
+        function showToast(message, iconName) {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toast-message');
+            const iconSpan = document.getElementById('toast-icon');
+
+            msgSpan.innerText = message;
+            iconSpan.innerHTML = `<i class="fa-solid fa-${iconName}"></i>`;
+
+            toast.className = "fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-950 text-white text-[11px] px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2.5 transition-all duration-300 opacity-100 scale-100";
+
+            setTimeout(() => {
+                toast.className = "fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-950 text-white text-[11px] px-4 py-3 rounded-xl shadow-2xl z-50 flex items-center space-x-2.5 transition-all duration-300 opacity-0 scale-95 pointer-events-none";
+            }, 3000);
+        }
+
+        // NOTIFICAÇÕES NATIVAS DO SISTEMA
+        function updateNotificationBtnUI() {
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission();
+            }
+        }
+
+        function triggerSystemNotification(title, message) {
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    new Notification(title, {
+                        body: message,
+                        icon: 'https://placehold.co/128x128/0284c7/ffffff?text=FisioLar'
+                    });
+                } catch (e) {
+                    console.log("Erro ao disparar notificação.");
+                }
+            }
+        }
+
+        // ÁUDIO SINTETIZADO
+        function playBeep() {
+            try {
+                const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (e) {
+                console.log("Áudio bloqueado.");
+            }
+        }
+    </script>
+</body>
+</html>
